@@ -1,0 +1,17 @@
+{
+  "name": "ニュース閲覧ボード（スマホ）",
+  "short_name": "ニュース",
+  "description": "企業・IT・AI の毎日のニュースを読むスマホ用アプリ（Googleドライブ連携）",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#040810",
+  "theme_color": "#040810",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
