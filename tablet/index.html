@@ -144,6 +144,7 @@
   .nc-file{font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 5px;white-space:nowrap;}
   .nc-star{margin-left:auto;width:40px;height:36px;margin-right:-6px;background:none;border:none;cursor:pointer;font-size:22px;line-height:1;color:var(--text-dim);}
   .nc-star.on{color:var(--star);text-shadow:0 0 8px rgba(255,216,77,0.7);}
+  .nc-turl{display:block;margin-top:1px;font-size:12px;font-weight:400;line-height:1.4;color:var(--text-dim);opacity:0.55;word-break:break-all;}
   .nc-title{display:block;margin:2px 0 3px;font-size:17px;font-weight:600;line-height:1.5;color:var(--text);text-decoration:none;}
   .nc-title:active{color:rgb(var(--card-cat-rgb,var(--cat-rgb)));}
   .nc-sum{margin:2px 0 0;font-size:14.5px;line-height:1.6;color:var(--text-sum);}
@@ -433,7 +434,7 @@
     <button class="hbtn" id="searchBtn" title="全日付から検索">🔍<span class="lbl">検索</span></button>
     <button class="hbtn" id="unreadBtn" title="未読の記事だけを表示">◉<span class="lbl">未読のみ</span></button>
     <!-- ボタンの並び: 検索 → 未読のみ → Drive → 最大化 → 設定 -->
-    <button class="hbtn primary" id="driveQuickBtn" title="Googleドライブから最新のニュースを読み込む">☁<span class="lbl"> Drive</span></button>
+    <button class="hbtn primary" id="driveQuickBtn" title="Googleドライブから最新のニュースを読み込む">☁</button>
     <button class="hbtn" id="fsBtn" title="最大化（全画面表示）">⛶</button>
     <button class="hbtn" id="settingsBtn" title="設定">⚙<span class="lbl"> 設定</span></button>
   </header>
@@ -841,8 +842,17 @@
     return s;
   }
 
+  /* 見出しの末尾にある「(https://…)」（掲載先のURL）を本文と分ける */
+  function splitTitle(t){
+    var m=/^([\s\S]*?)\s*[（(]\s*(https?:\/\/[^\s)）]+)\s*[)）]\s*$/.exec(t||"");
+    return m && m[1].trim() ? { main:m[1].trim(), url:m[2] } : { main:t||"", url:"" };
+  }
+  function titleHtml(t, terms){
+    var st=splitTitle(t);
+    return hl(st.main,terms)+(st.url?'<span class="nc-turl">('+esc(st.url)+')</span>':'');
+  }
   function cardHtml(it, showFile, terms){
-    var read=!!readMap[it.id], fav=!!favMap[it.id], url=safeUrl(it.url);
+    var read=!!readMap[it.id], fav=!!favMap[it.id], url=safeUrl(it.url)||safeUrl(splitTitle(it.title).url);
     var isNew=it.date && it.fileDate && dayDiff(it.fileDate, it.date)<=1 && !showFile;
     return '<article class="ncard c-'+it.cat+(read?" read":"")+'" data-id="'+it.id+'">'+
       '<div class="nc-top">'+
@@ -852,8 +862,8 @@
         (showFile?'<span class="nc-file">'+esc(md(it.fileDate))+'版</span>':'')+
         '<button class="nc-star'+(fav?" on":"")+'" data-act="star">'+(fav?"★":"☆")+'</button>'+
       '</div>'+
-      (url?'<a class="nc-title" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer" data-act="open">'+hl(it.title,terms)+'</a>'
-          :'<span class="nc-title">'+hl(it.title,terms)+'</span>')+
+      (url?'<a class="nc-title" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer" data-act="open">'+titleHtml(it.title,terms)+'</a>'
+          :'<span class="nc-title">'+titleHtml(it.title,terms)+'</span>')+
       (it.summary?'<p class="nc-sum">'+hl(it.summary,terms)+'</p>':'')+
       '<div class="nc-foot"><span class="nc-host">'+esc(hostOf(url))+'</span>'+
         '<button class="nc-readbtn" data-act="read">'+(read?"未読に戻す":"既読にする")+'</button></div>'+
@@ -943,7 +953,7 @@
         var doc=state.db[latest][c.key]; if(!doc) return;
         var n=0, first=null;
         doc.sections.forEach(function(s){ s.items.forEach(function(it){ if(!readMap[it.id]){ n++; if(!first) first=it; } }); });
-        if(first) parts.push(c.icon+" "+c.label.replace("ニュース","")+" 未読"+n+"件 ─ "+first.title);
+        if(first) parts.push(c.icon+" "+c.label.replace("ニュース","")+" 未読"+n+"件 ─ "+splitTitle(first.title).main);
       });
     }
     var text=parts.length ? "【"+md(latest)+"版】 "+parts.join("　／　") : (latest?"✓ "+md(latest)+"版のニュースはすべて既読です":"");
